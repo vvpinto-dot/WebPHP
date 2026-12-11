@@ -1,0 +1,124 @@
+<?php get_header(); ?>
+<main id="contenido">
+  <section id="inicio" class="hero" aria-labelledby="hero-title">
+    <div class="hero-copy">
+      <p class="eyebrow"><span></span> Plataforma de proyectos</p>
+      <h1 id="hero-title">Otra Latitud es una plataforma de proyectos colaborativos donde convergen cultura, comunicación y tecnología.</h1>
+      <p class="hero-action">Diseño y desarrollo proyectos colaborativos entre cultura, comunidad y tecnología.</p>
+    </div>
+    <div class="hero-links" aria-label="Accesos principales">
+      <a href="#proyectos">Proyectos <span>↗</span></a>
+      <a href="#red">Red <span>↗</span></a>
+      <a href="#vito">Dossier <span>↗</span></a>
+    </div>
+  </section>
+
+  <section id="proyectos" class="status-section" aria-labelledby="status-title">
+    <div class="section-heading">
+      <p class="section-index">01</p>
+      <h2 id="status-title">En marcha</h2>
+    </div>
+    <div class="status-list">
+      <a href="#oye-wacha"><span class="status-dot"></span><strong>Oye Wacha</strong><small>Radio y comunicación comunitaria</small><time>Actual</time></a>
+      <a href="#web"><span class="status-dot"></span><strong>Desarrollo Web</strong><small>Prácticas DAW y experimentos digitales</small><time>Actual</time></a>
+      <a href="#territorio-confluencia"><span class="status-dot"></span><strong>Territorio y confluencia</strong><small>Territorios, memoria y participación</small><time>Actual</time></a>
+      <a href="#red"><span class="status-dot"></span><strong>Proyecto con Luis Pinto</strong><small>Investigación y producción colaborativa</small><time>En conversación</time></a>
+    </div>
+  </section>
+
+  <section class="manifesto" aria-labelledby="manifesto-title">
+    <div class="section-heading">
+      <p class="section-index">02</p>
+      <h2 id="manifesto-title">Qué es Otra Latitud</h2>
+    </div>
+    <div class="manifesto-copy">
+      <p>Otra Latitud es una forma de trabajar.</p>
+      <p>Cada proyecto reúne personas, conocimientos y herramientas diferentes, situadas y contextualizadas para abordar preguntas comunes.</p>
+      <p>Algunas iniciativas nacen desde la cultura. Otras desde la comunicación o la tecnología. Todas comparten una misma lógica: construir en colaboración.</p>
+    </div>
+  </section>
+
+  <section id="vito" class="profile" aria-labelledby="profile-title">
+    <div class="profile-portrait" role="img" aria-label="Retrato editorial de Vito"><span>VITO</span></div>
+    <div class="profile-copy">
+      <p class="eyebrow"><span></span> Persona detrás de Otra Latitud</p>
+      <h2 id="profile-title">Trabajo creando las condiciones para que los proyectos sucedan.</h2>
+      <p>Vito Pinto H. combina comunicación, gestión cultural, radio, investigación y trabajo comunitario.</p>
+      <p>Actualmente desarrolla sus competencias en Desarrollo de Aplicaciones Web, incorporando herramientas tecnológicas a una práctica centrada en la colaboración, el análisis y la construcción colectiva.</p>
+      <div class="competencies">
+        <a href="#comunicacion">Comunicación</a>
+        <a href="#gestion">Gestión cultural</a>
+        <a href="#web">Tecnología</a>
+        <a href="#red">Redes colaborativas</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="method" aria-labelledby="method-title">
+    <div class="section-heading">
+      <p class="section-index">03</p>
+      <h2 id="method-title">Cómo trabajo</h2>
+    </div>
+    <p class="method-lead">Producción y Diseño Situado</p>
+    <ol class="method-list">
+      <li><span>01</span><strong>Diagnóstico y objetivos</strong><p>Necesidad, recursos y metas reales.</p></li>
+      <li><span>02</span><strong>Calibración de equipo</strong><p>Personas, capacidades y roles.</p></li>
+      <li><span>03</span><strong>Diseño operativo viable</strong><p>Ruta práctica e impacto posible.</p></li>
+      <li><span>04</span><strong>Ejecución y ajuste</strong><p>Acción, seguimiento y aprendizaje.</p></li>
+      <li><span>05</span><strong>Sistematización</strong><p>Resultados, memoria y conocimiento.</p></li>
+    </ol>
+  </section>
+
+  <section id="archivo" class="projects" aria-labelledby="projects-title">
+    <div class="section-heading">
+      <p class="section-index">04</p>
+      <h2 id="projects-title">Proyectos seleccionados</h2>
+    </div>
+    <div class="project-grid">
+      <article id="oye-wacha" class="project project-large">
+        <div class="project-image image-radio"></div>
+        <div class="project-meta"><span>2026 / Radio</span><span>En marcha</span></div>
+        <h3>Oye Wacha</h3>
+        <p>Radio y comunicación comunitaria.</p>
+      </article>
+      <article class="project">
+        <div class="project-image image-green"><span>INMORTAL</span></div>
+        <div class="project-meta"><span>Arte / Archivo</span><span>2026</span></div>
+        <h3>INMORTAL</h3>
+        <p>Registro artístico y memoria.</p>
+      </article>
+      <article id="territorio-confluencia" class="project">
+        <div class="project-image image-archive"></div>
+        <div class="project-meta"><span>Cultura / Participación</span><span>2025</span></div>
+        <h3>Territorio y Confluencia</h3>
+        <p>Proyecto cultural participativo.</p>
+      </article>
+    </div>
+  </section>
+
+  <section id="red" class="network" aria-labelledby="network-title">
+    <div class="section-heading">
+      <p class="section-index">05</p>
+      <h2 id="network-title">La red</h2>
+    </div>
+    <div class="network-list">
+      <p><strong>Luis Pinto</strong><span>Proyecto A</span><span>Proyecto B</span></p>
+      <p><strong>Otra Latitud</strong><span>Investigación</span><span>Producción</span></p>
+      <p><strong>Colaboradores culturales</strong><span>Comunidades</span><span>Territorios</span></p>
+    </div>
+  </section>
+
+  <section id="contacto" class="contact" aria-labelledby="contact-title">
+    <p class="eyebrow"><span></span> Puedo colaborar en</p>
+    <h2 id="contact-title">Diseño y articulación de proyectos.</h2>
+    <div class="services">
+      <span>Diseño de proyectos</span>
+      <span>Investigación</span>
+      <span>Comunicación</span>
+      <span>Mediación cultural</span>
+      <span>Desarrollo web</span>
+    </div>
+    <a class="contact-link" href="mailto:ProduccionesOtraLatitud@GMAIL.COM">Escríbeme <span>↗</span></a>
+  </section>
+</main>
+<?php get_footer(); ?>
