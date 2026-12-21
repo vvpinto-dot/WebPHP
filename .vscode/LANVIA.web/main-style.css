@@ -38,6 +38,8 @@ header{display:flex;flex-wrap:wrap;gap:1rem;align-items:center;justify-content:s
 .logo{flex-direction:column;align-items:flex-start;line-height:1.2}
 .menutexto{display:flex;flex-direction:column;align-items:flex-start;line-height:1.2;color:var(--ria)}
 .menu small,.logo small{font-size:.8rem}
+.menutexto{display:flex;flex-direction:column;align-items:flex-start;line-height:1.2;color:var(--color-primary)}
+.menu img{flex:none;width:50px;height:50px;object-fit:contain}
 
 .menu-toggle{display:flex;width:44px;height:44px;border:2px solid var(--ria);border-radius:8px;background:#fff;flex-direction:column;justify-content:center;align-items:center;gap:5px;cursor:pointer}
 .menu-toggle span{width:22px;height:2px;background:var(--ria);transition:.2s}
@@ -311,6 +313,15 @@ footer a{text-decoration:underline}
 .cuentas-demo li{margin:.35rem 0}
 .panel-grid{display:grid;grid-template-columns:1fr;gap:1rem}
 .panel-card{padding:1.25rem;background:var(--bg-card);border:1px solid var(--border-subtle);border-radius:var(--radius-card);box-shadow:var(--shadow-card)}
+.cover img{display:block;width:100%;height:100%;object-fit:cover}
+.mis-servicios{display:grid;gap:.75rem}
+.mis-servicios-item{display:flex;justify-content:space-between;align-items:center;gap:1rem;padding:.75rem 0;border-bottom:1px solid var(--border-subtle)}
+.servicio-editar{display:flex;flex-direction:column;align-items:flex-start;gap:.25rem;border:0;background:transparent;color:var(--color-primary);font:inherit;text-align:left;cursor:pointer}
+.servicio-editar span,.panel-ayuda{color:var(--text-muted);font-size:.9rem}
+.servicio-controles{display:flex;flex-wrap:wrap;gap:.35rem}
+.servicio-controles .btn{padding:.4rem .65rem;font-size:.85rem}
+.servicio-controles .btn:disabled{opacity:.45;cursor:not-allowed}
+@media(max-width:600px){.mis-servicios-item{align-items:flex-start;flex-direction:column}.servicio-controles{width:100%}}
 .panel-numero{display:block;font-family:var(--font-heading);font-size:2.5rem;color:var(--color-primary)}
 .tabla-cuentas{display:grid;gap:.5rem;margin:1rem 0}
 .tabla-cuentas div{display:grid;grid-template-columns:1fr 1.5fr auto;align-items:center;gap:.75rem;padding:.75rem;border-bottom:1px solid var(--border-subtle)}

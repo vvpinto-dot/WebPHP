@@ -44,6 +44,7 @@ const SESION_KEY = "lanvia-sesion";
 const FAVORITAS_KEY = "lanvia-favoritas";
 const RESENAS_KEY = "lanvia-resenas";
 const PERFILES_KEY = "lanvia-perfiles";
+const PUBLICACIONES_KEY = "lanvia-publicaciones";
 const $ = (id) => document.getElementById(id);
 const params = new URLSearchParams(location.search);
 
@@ -76,6 +77,8 @@ const perfilesLocales = leer(PERFILES_KEY, {});
 SERVICIOS.forEach(servicio => {
   if (perfilesLocales[String(servicio.id)]) Object.assign(servicio, perfilesLocales[String(servicio.id)]);
 });
+const publicacionesLocales = leer(PUBLICACIONES_KEY, []);
+SERVICIOS.push(...publicacionesLocales);
 
 function Login(email, pass) {
   const cuenta = leer(CUENTAS_KEY, []).find(c => c.email.toLowerCase() === email.toLowerCase() && c.pass === pass);
@@ -125,7 +128,7 @@ const ficha = (s) => {
   const favoritas = leer(FAVORITAS_KEY, []);
   const esFavorita = favoritas.includes(String(s.id));
   return `<article class="card">
-  <div class="cover"></div><span class="avatar" aria-label="Foto de perfil de ${s.nombre}"><img src="${s.foto}" alt="${s.nombre}"></span>
+  <div class="cover">${s.cover ? `<img src="${s.cover}" alt="Portada de ${s.comercial || s.nombre}">` : ""}</div><span class="avatar" aria-label="Foto de perfil de ${s.nombre}"><img src="${s.fotoPerfil || s.foto}" alt="${s.nombre}"></span>
   <div class="card-header">${etiqueta(s)}</div>
   <div class="card-body"><h3><a href="perfil.html?id=${s.id}">${s.comercial || s.nombre}</a></h3><p><strong>${s.nombre}</strong></p><p>${s.area} · ${s.sub}</p><p>${s.desc}</p></div>
   <div class="card-pie"><strong>${s.precio}</strong><div class="card-acciones"><button type="button" class="favorita-btn${esFavorita ? " activa" : ""}" data-favorita="${s.id}" aria-label="${esFavorita ? "Quitar de favoritas" : "Guardar en favoritas"}" aria-pressed="${esFavorita}">♥</button><a class="btn" href="formularios.html?servicio=${s.id}#solicitud">Contactar</a></div></div>
@@ -133,7 +136,7 @@ const ficha = (s) => {
 };
 
 if ($("destacadas")) {
-  $("destacadas").innerHTML = SERVICIOS.slice(0, 5).map(ficha).join("");
+  $("destacadas").innerHTML = SERVICIOS.filter(s => s.visible !== false).slice(0, 5).map(ficha).join("");
 
   const track = $("destacadas");
   const anterior = $("destacadas-anterior");
@@ -156,14 +159,15 @@ if ($("destacadas")) {
 }
 
 if ($("fichas")) {
-  const areas = [...new Set(SERVICIOS.map(s => s.area))].sort();
+  const serviciosVisibles = SERVICIOS.filter(s => s.visible !== false);
+  const areas = [...new Set(serviciosVisibles.map(s => s.area))].sort();
   $("area").innerHTML = '<option value="">Todas</option>' + areas.map(area => `<option>${area}</option>`).join("");
 
   $("modo").value = params.get("modo") || "";
   const filtrar = () => {
     const t = $("texto").value.toLowerCase(), a = $("area").value, m = $("modo").value;
     const favoritas = leer(FAVORITAS_KEY, []);
-    const lista = SERVICIOS.filter(s =>
+    const lista = serviciosVisibles.filter(s =>
       (!params.has("favoritas") || favoritas.includes(String(s.id))) &&
       (!a || s.area === a) &&
       (!m || (m === "social" ? s.social : m === "pro" ? !s.social : s.modo === m)) &&
@@ -184,7 +188,7 @@ if ($("perfil")) {
   const cuenta = sesion();
 
   $("perfil").innerHTML = `<div class="card perfil-card">
-    <div class="cover"></div><span class="avatar" aria-label="Foto de perfil de ${s.nombre}"><img src="${s.foto}" alt="${s.nombre}"></span>
+    <div class="cover">${s.cover ? `<img src="${s.cover}" alt="Portada de ${s.comercial || s.nombre}">` : ""}</div><span class="avatar" aria-label="Foto de perfil de ${s.nombre}"><img src="${s.fotoPerfil || s.foto}" alt="${s.nombre}"></span>
     <div class="card-header">${etiqueta(s)}</div>
     <div class="card-body"><h1>${s.comercial || s.nombre}</h1><p><strong>${s.nombre}</strong></p><p>${s.area} · ${s.sub}</p>
       <h2>Presentación y servicios</h2><p>${s.desc} Precio: ${s.precio}.</p>
@@ -366,30 +370,118 @@ if ($("panel-usuario")) {
     const grupos = ["normal","trabajadora","estudiante","admin"].map(rol => `${rol}: ${cuentas.filter(c => c.rol === rol).length}`).join(" · ");
     contenedor.innerHTML = `<div class="panel-grid"><article class="panel-card panel-ancho"><p class="miembro-cargo">Administración local</p><h2>${cuenta.nombre}</h2><p>${grupos}</p><p>${SERVICIOS.length} perfiles profesionales · ${EVENTOS.length} eventos</p></article><article class="panel-card panel-ancho"><h2>Cuenta de demostración</h2><div class="tabla-cuentas">${cuentas.map(c => `<div><strong>${c.nombre}</strong><span>${c.email}</span><span class="badge-evento">${c.rol}</span></div>`).join("")}</div><button type="button" id="reset-demo" class="btn sec">Restablecer datos locales</button><p id="reset-status" role="status"></p></article></div>`;
     $("reset-demo")?.addEventListener("click", () => {
-      [PERFILES_KEY, FAVORITAS_KEY, RESENAS_KEY].forEach(key => localStorage.removeItem(key));
+      [PERFILES_KEY, PUBLICACIONES_KEY, FAVORITAS_KEY, RESENAS_KEY].forEach(key => localStorage.removeItem(key));
       localStorage.removeItem(SESION_KEY);
       $("reset-status").textContent = "Datos locales restablecidos. Recargando...";
       setTimeout(() => location.href = "index.html", 500);
     });
   } else {
-    const servicio = SERVICIOS.find(s => s.id === Number(cuenta.servicioId));
-    if (!servicio) {
-      contenedor.innerHTML = `<div class="panel-card"><h2>No hay perfil asociado</h2><p>Solicita que un administrador vincule esta cuenta con un servicio.</p></div>`;
-    } else {
-      contenedor.innerHTML = `<div class="panel-grid"><article class="panel-card panel-ancho"><p class="miembro-cargo">${cuenta.rol === "estudiante" ? "Cuenta estudiantil · Tarifa social" : "Cuenta profesional"}</p><h2>${servicio.comercial || servicio.nombre}</h2><p><strong>${servicio.nombre}</strong> · ${servicio.area}</p></article><article class="panel-card panel-ancho"><h2>Editar publicación</h2><form id="editar-perfil"><label for="perfil-nombre">Nombre comercial</label><input id="perfil-nombre" value="${servicio.comercial || ""}" required><label for="perfil-precio">Precio</label><input id="perfil-precio" value="${servicio.precio}" required><label for="perfil-desc">Descripción</label><textarea id="perfil-desc" required>${servicio.desc}</textarea><button class="btn">Guardar cambios</button><p id="perfil-status" role="status"></p></form></article></div>`;
-      $("editar-perfil").addEventListener("submit", (evento) => {
-        evento.preventDefault();
+    const servicioVinculado = SERVICIOS.find(s => s.id === Number(cuenta.servicioId));
+    const gestionados = () => SERVICIOS.filter(s => s.ownerEmail === cuenta.email || s.id === Number(cuenta.servicioId)).sort((a, b) => (a.orden ?? 999999) - (b.orden ?? 999999));
+    const persistirServicio = servicio => {
+      if (servicio.ownerEmail) {
+        const publicaciones = leer(PUBLICACIONES_KEY, []);
+        const indice = publicaciones.findIndex(item => item.id === servicio.id);
+        if (indice < 0) publicaciones.push(servicio);
+        else publicaciones[indice] = servicio;
+        guardar(PUBLICACIONES_KEY, publicaciones);
+      } else {
         const perfiles = leer(PERFILES_KEY, {});
-        perfiles[String(servicio.id)] = {
-          comercial:$("perfil-nombre").value.trim(),
-          precio:$("perfil-precio").value.trim(),
-          desc:$("perfil-desc").value.trim()
-        };
+        perfiles[String(servicio.id)] = {...perfiles[String(servicio.id)], comercial:servicio.comercial, precio:servicio.precio, desc:servicio.desc, area:servicio.area, sub:servicio.sub, modo:servicio.modo, foto:servicio.foto, fotoPerfil:servicio.fotoPerfil, cover:servicio.cover, visible:servicio.visible, orden:servicio.orden};
         guardar(PERFILES_KEY, perfiles);
-        Object.assign(servicio, perfiles[String(servicio.id)]);
-        $("perfil-status").textContent = "Cambios guardados correctamente en este dispositivo.";
-      });
-    }
+      }
+    };
+    contenedor.innerHTML = `<div class="panel-grid"><article class="panel-card panel-ancho"><p class="miembro-cargo">${cuenta.rol === "estudiante" ? "Cuenta estudiantil · Tarifa social" : "Cuenta profesional"}</p><h2>${cuenta.nombre}</h2><p>Gestiona tus publicaciones y la presentación de tu perfil.</p><a id="ver-mi-perfil" class="btn sec" href="perfil.html?id=${servicioVinculado?.id || ""}">Ver mi perfil público</a></article><section class="panel-card panel-ancho"><h2 id="formulario-titulo">Publicar un servicio</h2><form id="editar-perfil"><label for="perfil-nombre">Nombre del servicio</label><input id="perfil-nombre" required><label for="perfil-area">Área</label><input id="perfil-area" required><label for="perfil-sub">Especialidad</label><input id="perfil-sub" required><label for="perfil-modo">Modalidad</label><select id="perfil-modo"><option>Servicio</option><option>Cita</option><option>Asesoría</option><option>Presupuesto</option></select><label for="perfil-precio">Precio</label><input id="perfil-precio" required><label for="perfil-desc">Descripción</label><textarea id="perfil-desc" required></textarea><label for="foto-portada">Foto de portada</label><input id="foto-portada" type="file" accept="image/*"><label for="foto-perfil">Foto de perfil</label><input id="foto-perfil" type="file" accept="image/*"><button class="btn" id="guardar-publicacion">Publicar servicio</button><button class="btn sec" id="nuevo-servicio" type="button" hidden>Cancelar edición y crear otro</button><p id="perfil-status" role="status"></p></form></section><section class="panel-card panel-ancho"><h2>Mis servicios</h2><p class="panel-ayuda">Selecciona el nombre de una publicación para modificarla.</p><div id="mis-servicios" class="mis-servicios"></div></section></div>`;
+
+    let editando = null;
+    const formulario = $("editar-perfil");
+    const listaServicios = $("mis-servicios");
+    const archivoComoDataUrl = archivo => new Promise((resolve, reject) => {
+      if (!archivo) return resolve(null);
+      if (archivo.size > 1024 * 1024) return reject(new Error("Cada imagen debe pesar menos de 1 MB."));
+      const lector = new FileReader();
+      lector.onload = () => resolve(lector.result);
+      lector.onerror = () => reject(new Error("No se pudo leer la imagen seleccionada."));
+      lector.readAsDataURL(archivo);
+    });
+    const limpiarFormulario = () => {
+      editando = null;
+      formulario.reset();
+      $("formulario-titulo").textContent = "Publicar un servicio";
+      $("guardar-publicacion").textContent = "Publicar servicio";
+      $("nuevo-servicio").hidden = true;
+    };
+    const mostrarServicios = () => {
+      const lista = gestionados();
+      if (lista.length) $("ver-mi-perfil").href = `perfil.html?id=${lista[0].id}`;
+      listaServicios.innerHTML = lista.length ? lista.map((servicio, indice) => `<article class="mis-servicios-item"><button type="button" class="servicio-editar" data-editar-servicio="${servicio.id}"><strong>${servicio.comercial || servicio.nombre}</strong><span>${servicio.area} · ${servicio.visible === false ? "Oculto" : "Visible"}</span></button><div class="servicio-controles"><button type="button" class="btn sec" data-visibilidad="${servicio.id}">${servicio.visible === false ? "Hacer visible" : "Ocultar"}</button><button type="button" class="btn sec" data-mover="${servicio.id}" data-direccion="-1" aria-label="Subir servicio" ${indice === 0 ? "disabled" : ""}>↑</button><button type="button" class="btn sec" data-mover="${servicio.id}" data-direccion="1" aria-label="Bajar servicio" ${indice === lista.length - 1 ? "disabled" : ""}>↓</button></div></article>`).join("") : "<p>Aún no has publicado servicios.</p>";
+    };
+    const seleccionarServicio = servicio => {
+      editando = servicio.id;
+      $("perfil-nombre").value = servicio.comercial || "";
+      $("perfil-area").value = servicio.area || "";
+      $("perfil-sub").value = servicio.sub || "";
+      $("perfil-modo").value = servicio.modo || "Servicio";
+      $("perfil-precio").value = servicio.precio || "";
+      $("perfil-desc").value = servicio.desc || "";
+      $("formulario-titulo").textContent = "Modificar servicio publicado";
+      $("guardar-publicacion").textContent = "Guardar cambios";
+      $("nuevo-servicio").hidden = false;
+      $("perfil-status").textContent = "";
+      formulario.scrollIntoView({behavior:"smooth", block:"start"});
+    };
+    mostrarServicios();
+    $("nuevo-servicio").addEventListener("click", limpiarFormulario);
+    formulario.addEventListener("submit", async evento => {
+      evento.preventDefault();
+      const servicioExistente = editando === null ? null : SERVICIOS.find(item => item.id === editando);
+      const valores = {
+        comercial:$("perfil-nombre").value.trim(), area:$("perfil-area").value.trim(), sub:$("perfil-sub").value.trim(),
+        modo:$("perfil-modo").value, precio:$("perfil-precio").value.trim(), desc:$("perfil-desc").value.trim()
+      };
+      try {
+        const fotoPerfil = await archivoComoDataUrl($("foto-perfil").files[0]);
+        const cover = await archivoComoDataUrl($("foto-portada").files[0]);
+        if (servicioExistente) {
+          Object.assign(servicioExistente, valores, {fotoPerfil:fotoPerfil || servicioExistente.fotoPerfil, cover:cover || servicioExistente.cover});
+          persistirServicio(servicioExistente);
+          $("perfil-status").textContent = "Cambios guardados en este servicio.";
+        } else {
+          let nuevoId = Date.now();
+          while (SERVICIOS.some(item => item.id === nuevoId)) nuevoId += 1;
+          const servicioNuevo = {id:nuevoId, nombre:cuenta.nombre, ownerEmail:cuenta.email, ...valores, social:cuenta.rol === "estudiante", visible:true, orden:gestionados().length, foto:"Logo.index.jpeg", fotoPerfil, cover};
+          SERVICIOS.push(servicioNuevo);
+          persistirServicio(servicioNuevo);
+          limpiarFormulario();
+          $("perfil-status").textContent = "Servicio publicado. Puedes crear otro o seleccionarlo en Mis servicios para modificarlo.";
+        }
+        mostrarServicios();
+      } catch (error) {
+        $("perfil-status").textContent = error.message || "No se pudo guardar la publicación.";
+      }
+    });
+    listaServicios.addEventListener("click", evento => {
+      const editar = evento.target.closest("[data-editar-servicio]");
+      const visibilidad = evento.target.closest("[data-visibilidad]");
+      const mover = evento.target.closest("[data-mover]");
+      if (editar) seleccionarServicio(SERVICIOS.find(item => item.id === Number(editar.dataset.editarServicio)));
+      if (visibilidad) {
+        const servicio = SERVICIOS.find(item => item.id === Number(visibilidad.dataset.visibilidad));
+        servicio.visible = servicio.visible === false;
+        persistirServicio(servicio);
+        mostrarServicios();
+      }
+      if (mover) {
+        const lista = gestionados();
+        const indice = lista.findIndex(item => item.id === Number(mover.dataset.mover));
+        const destino = indice + Number(mover.dataset.direccion);
+        if (destino >= 0 && destino < lista.length) {
+          [lista[indice].orden, lista[destino].orden] = [lista[destino].orden ?? destino, lista[indice].orden ?? indice];
+          lista.forEach(persistirServicio);
+          mostrarServicios();
+        }
+      }
+    });
   }
 }
 
